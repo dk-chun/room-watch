@@ -514,6 +514,8 @@ def test_build_html_cards_and_flags():
     assert 'class="stnchip" data-stn="판교"' in html and 'class="stnchip on" data-stn="양재"' in html
     assert '"1": {"h": [["26.09", 18000, 18000, 0]], "m": 20000, "diff": 12}' in html
     assert '신규 1 · ❌ 빠짐 0' in html
+    # 신규 N일 필터: 입력칸 + 기준일(수집일) 상수 — 판정은 카드의 data-first
+    assert 'id="ncap"' in html and "const SNAP_DAY='2026-10-08';" in html and 'data-first="2026-09-01"' in c1
     # 싼 이유 태그: 있으면 한 줄, 없으면 줄 자체가 없음
     assert '<div class="why">🕳반지하</div>' in c3 and 'class="why"' not in c1
 

@@ -499,6 +499,7 @@ function renderBldg(){
 }
 function render(){
  const dc=document.getElementById('dcap').value,rc=document.getElementById('rcap').value,tc=document.getElementById('tcap').value,bc=document.getElementById('bcap').value,yc=document.getElementById('ycap').value,mc=document.getElementById('mcap').value;
+ const nc=document.getElementById('ncap').value, snapMs=Date.parse(SNAP_DAY);   // 신규 N일: 체인 첫 등장(first)이 수집일 기준 N일 안 — 재등록은 옛 첫 등장일이라 빠짐
  const stnOn={}; document.querySelectorAll('.stnchip').forEach(b=>stnOn[b.dataset.stn]=b.classList.contains('on'));
  const stnCount={};
  let cj=0,cw=0,co=0,ch=0;
@@ -506,7 +507,9 @@ function render(){
   const isJ=c.dataset.sales==='전세', isO=c.dataset.svcg==='offi';
   const sepOK=!(sepOnly&&c.dataset.room==='오픈형원룸') && !(!bsmtShow&&c.dataset.bsmt==='1') && !(!dupShow&&c.dataset.dup==='1');
   const capOK=(!dc||+c.dataset.deposit<=+dc*10000) && (isJ||!rc||+c.dataset.rent<=+rc) && (!tc||+c.dataset.commute<=+tc)
-   && (!bc||+c.dataset.burden<=+bc) && (!yc||+c.dataset.yr>=+yc) && (!mc||+c.dataset.m2>=+mc);   // 보증금 상한은 전·월세 공통, 준공미상(yr=0)은 준공필터에서 제외
+   && (!bc||+c.dataset.burden<=+bc) && (!yc||+c.dataset.yr>=+yc) && (!mc||+c.dataset.m2>=+mc)
+   && (!nc||(!!c.dataset.first&&(snapMs-Date.parse(c.dataset.first))/864e5<+nc));   // first 없으면(이력 실패) 신규 필터에서 숨김
+   // 보증금 상한은 전·월세 공통, 준공미상(yr=0)은 준공필터에서 제외
   const svcOK=isO?showOffi:showHouse;
   const stnOK=stnOn[c.dataset.stn]!==false;
   if(sepOK&&capOK&&svcOK&&stnOK){if(isJ)cj++;else cw++;}                // 탭 숫자
@@ -765,9 +768,10 @@ def build_html(rows, report, ts):
  부담<input id="bcap" type="number" placeholder="상한" oninput="render()" title="월세+관리비+보증금×3%÷12 (만원)">만↓
  준공<input id="ycap" type="number" placeholder="하한" value="2000" oninput="render()">년↑
  면적<input id="mcap" type="number" placeholder="하한" oninput="render()">㎡↑
+ 신규<input id="ncap" type="number" min="1" placeholder="전체" oninput="render()" title="최근 N일 안에 처음 뜬 매물만 (1=오늘, 재등록 제외)">일↓
  <button id="darkbtn" class="ml" onclick="toggleDark(this)">🌙 다크</button>
 </div>{region_html}<div class="grid">{''.join(cards)}</div><div id="bldg" class="hidden"></div>
-<script>const RT_DATA={rt_json};const GU2STN={gu2stn_json};</script>
+<script>const RT_DATA={rt_json};const GU2STN={gu2stn_json};const SNAP_DAY='{esc(ts[:10])}';</script>
 <script>{JS}</script></body></html>'''
 
 def main():
