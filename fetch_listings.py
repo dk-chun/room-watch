@@ -408,7 +408,8 @@ h1{margin:0 0 6px;font-size:18px}.sum{font-size:13px;color:var(--muted)}.sum b{c
 .card{display:block;background:var(--card);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;border:1px solid var(--border);transition:.1s}
 .card:hover{box-shadow:0 4px 14px var(--shadow);transform:translateY(-2px)}
 .card.new{border:2px solid #22b573}.card.changed{border:2px solid #f5a623}
-.img{height:150px;background:var(--imgbg) center/cover no-repeat}
+.b3d{position:absolute;right:8px;top:8px;min-height:36px;padding:0 12px;border:0;border-radius:18px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;cursor:pointer}
+.img{position:relative;height:150px;background:var(--imgbg) center/cover no-repeat}
 .body{padding:10px 12px}.b{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;margin-bottom:5px}
 .b.new{background:#e3f9ee;color:#12905a}.b.chg{background:#fef3e0;color:#c47d10}
 .price{font-size:16px;font-weight:700}.meta{font-size:12px;color:var(--muted);margin-top:3px}
@@ -446,6 +447,8 @@ body.dark .rt.mid{background:#2c2f36;color:#aaa}
 """
 JS = """
 let sales='전세',sortKey='commute',sepOnly=true,showOffi=true,showHouse=true,bsmtShow=false,dupShow=false;   // 기본: 방 분리만 + 반지하·복층 숨김 + 용도 둘 다
+// 매물 3D = 집 PC 의 생성 서버(Tailscale 안에서만 열림). 카드 자체가 직방 링크라 클릭을 여기서 끊음
+function open3d(e,id){e.preventDefault();e.stopPropagation();window.open('http://wsl-dash:8788/3d/'+id,'_blank','noopener')}
 let view='cards',bSort='lo',bAsc=true,bOpen={};
 const BLDG_MIN=3;   // 같은 필지(pnu)에 이 건수 이상일 때만 건물 표에 올림 (현재 필터 통과분 기준)
 function setView(v,e){view=v;document.querySelectorAll('.viewb').forEach(b=>b.classList.remove('on'));e.classList.add('on');
@@ -696,7 +699,7 @@ def build_html(rows, report, ts):
         cards.append(f'''<a class="card {st}{init_hide}" href="{link(r)}" target="_blank" rel="noopener"
  data-id="{r['id']}" data-sales="{r['sales']}" data-commute="{r.get('tmin') if r.get('tmin') is not None else 999}" data-deposit="{r['deposit'] or 0}" data-rent="{r['rent'] or 0}" data-m2="{r['m2']}" data-room="{esc(r.get('room'))}" data-rtdiff="{rtdiff}" data-svcg="{'offi' if r['svc'] == '오피스텔' else 'house'}" data-stn="{stn}" data-bsmt="{1 if bsmt else 0}" data-dup="{1 if dup else 0}" data-yr="{yr if yr.isdigit() else 0}" data-burden="{round((r['rent'] or 0) + (r.get('manage') or 0) + (r['deposit'] or 0) * BURDEN_RATE / 12)}"
  data-pnu="{esc(r.get('pnu'))}" data-bldg="{esc(bldg)}" data-addr="{esc(r['addr'])}" data-cd="{r.get('cd') or 99999}" data-cv="{esc(r.get('cv'))}" data-floor="{esc(r.get('floor'))}" data-floors="{esc(r.get('floors'))}" data-manage="{r.get('manage') or 0}" data-rttier="{rttier}" data-kw="{kw}" data-days="{days if days is not None else -1}" data-rereg="{r.get('rereg', 0)}" data-first="{r.get('first', '')}" data-lc="{1 if r.get('lc') else 0}" data-img="{r.get('img') or ''}">
- <div class="img" style="{imgstyle}"></div><div class="body">{badge}
+ <div class="img" style="{imgstyle}"><button type="button" class="b3d" onclick="open3d(event,{r['id']})">3D 보기</button></div><div class="body">{badge}
   <div class="price">{r['sales']} {price}</div>
   <div class="meta">{r['m2']}㎡ ({pg}평) · {r.get('floor')}/{r.get('floors')}층 · {yr}준공 · {esc(r['svc'])}{mgtag}</div>{whyline}
   <div class="commute">{cmline}</div>

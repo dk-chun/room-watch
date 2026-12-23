@@ -525,6 +525,11 @@ def test_build_html_why_tags_escaped():
     assert '<div class="why">⚠️&lt;근생&gt;</div>' in card(html, 9)
 
 
+def test_build_html_3d_button():
+    html = fl.build_html([row(id=51765623)], report(), 't')
+    assert 'onclick="open3d(event,51765623)"' in html and 'function open3d(' in html
+
+
 def test_build_html_burden_formula():
     html = fl.build_html([row(id=7, sales='월세', deposit=2000, rent=70, manage=3)], report(), 't')
     assert f'data-burden="{round(70 + 3 + 2000 * fl.BURDEN_RATE / 12)}"' in html   # 78만
